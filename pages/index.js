@@ -250,9 +250,11 @@ export default function Home() {
   const [inventory, setInventory] = useState({})
   const [invForm, setInvForm] = useState({ acertos: '', erros: '', humor: '', gratidao: '' })
   const [invView, setInvView] = useState('form')
+  const [aarjRef, setAarjRef] = useState(null)
 
   useEffect(() => {
     setMounted(true)
+    fetch('/api/reflexao-aarj').then(r => r.json()).then(d => { if (!d.error) setAarjRef(d) }).catch(() => {})
     try {
       const t = localStorage.getItem('bussula-tab')
       const c = parseInt(localStorage.getItem('bussula-chapter'))
@@ -678,12 +680,23 @@ export default function Home() {
                 <p className="serif-body">{aaRef.reflexao}</p>
               </div>
 
-              {/* Link para Reflexões Diárias oficial */}
-              <a className="ext-link" href="https://www.aa.org.br/reflexoes-diarias" target="_blank" rel="noopener noreferrer" style={{marginBottom:'4px'}}>
-                <span className="ext-link-icon">📖</span>
-                <span className="ext-link-text">Reflexões Diárias — AA Brasil (site oficial)</span>
-                <span className="link-arrow">↗</span>
-              </a>
+              {/* Reflexão Diária AARJ */}
+              {aarjRef ? (
+                <div className="card card-teal-border card-teal-bg" style={{marginBottom:'10px'}}>
+                  <div className="card-label teal-text">Reflexão Diária — AARJ {aarjRef.data}</div>
+                  {aarjRef.titulo && <div className="note-tema teal-text" style={{marginBottom:'10px'}}>{aarjRef.titulo}</div>}
+                  {aarjRef.citacao && <p className="serif-body" style={{marginBottom:'8px',fontStyle:'italic'}}>"{aarjRef.citacao}"</p>}
+                  {aarjRef.fonte && <div style={{fontSize:'.72rem',color:'var(--fg-dim)',textAlign:'right',marginBottom:'12px'}}>{aarjRef.fonte}</div>}
+                  {aarjRef.reflexao && <p className="serif-body">{aarjRef.reflexao}</p>}
+                  <a href="https://www.aarj.org.br/reflexao-diaria" target="_blank" rel="noopener noreferrer" className="meeting-link" style={{marginTop:'10px',display:'block'}}>Ver no site do AARJ ↗</a>
+                </div>
+              ) : (
+                <a className="ext-link" href="https://www.aarj.org.br/reflexao-diaria" target="_blank" rel="noopener noreferrer" style={{marginBottom:'4px'}}>
+                  <span className="ext-link-icon">📖</span>
+                  <span className="ext-link-text">Reflexão Diária — AARJ (site oficial)</span>
+                  <span className="link-arrow">↗</span>
+                </a>
+              )}
 
               {/* Na Opinião de Bill */}
               <div className="card card-amber-border card-amber-bg">
